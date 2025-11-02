@@ -11,10 +11,17 @@ import 'package:recase/recase.dart';
 class CreateServiceCommand extends Command {
   CreateServiceCommand({required this.packageName}) {
     argParser
-      ..addOption('singleton', valueHelp: 'ClassName', help: 'Creates a singleton service')
-      ..addOption('lazySingleton', valueHelp: 'ClassName', help: 'Creates a lazy singleton service (Recommended)')
-      ..addOption('factory', valueHelp: 'ClassName', help: 'Creates a factory for a service')
-      ..addFlag('async', abbr: 'a', help: 'The service needs async function to be instantiated', negatable: false);
+      ..addOption('singleton',
+          valueHelp: 'ClassName', help: 'Creates a singleton service')
+      ..addOption('lazySingleton',
+          valueHelp: 'ClassName',
+          help: 'Creates a lazy singleton service (Recommended)')
+      ..addOption('factory',
+          valueHelp: 'ClassName', help: 'Creates a factory for a service')
+      ..addFlag('async',
+          abbr: 'a',
+          help: 'The service needs async function to be instantiated',
+          negatable: false);
   }
 
   @override
@@ -28,17 +35,20 @@ class CreateServiceCommand extends Command {
   @override
   void run() {
     if (argResults?.wasParsed('singleton') ?? false) {
-      final String className = (argResults?['singleton'] as String?)?.trim() ?? '';
+      final String className =
+          (argResults?['singleton'] as String?)?.trim() ?? '';
       final bool isAsync = argResults?.wasParsed('async') ?? false;
 
       createService(className, isAsync);
     } else if (argResults?.wasParsed('lazySingleton') ?? false) {
-      final String className = (argResults?['lazySingleton'] as String?)?.trim() ?? '';
+      final String className =
+          (argResults?['lazySingleton'] as String?)?.trim() ?? '';
       final bool isAsync = argResults?.wasParsed('async') ?? false;
 
       createService(className, isAsync, isLazy: true);
     } else if (argResults?.wasParsed('factory') ?? false) {
-      final String className = (argResults?['factory'] as String?)?.trim() ?? '';
+      final String className =
+          (argResults?['factory'] as String?)?.trim() ?? '';
       final bool isAsync = argResults?.wasParsed('async') ?? false;
 
       createService(className, isAsync, isFactory: true);
@@ -47,7 +57,8 @@ class CreateServiceCommand extends Command {
     }
   }
 
-  void createService(String className, bool isAsync, {bool isLazy = false, bool isFactory = false}) {
+  void createService(String className, bool isAsync,
+      {bool isLazy = false, bool isFactory = false}) {
     const String locatorPath = 'lib/app/locator.dart';
     final String fileName = className.snakeCase;
 
@@ -56,25 +67,27 @@ class CreateServiceCommand extends Command {
       final String serviceFilePath = 'lib/services/$fileName.dart';
       final File serviceFile = File(serviceFilePath);
       if (serviceFile.existsSync()) {
-        throw Exception('File with the name $fileName.dart already exists at path $serviceFilePath');
+        throw Exception(
+            'File with the name $fileName.dart already exists at path $serviceFilePath');
       } else {
         final serviceContentCode = Class((b) {
           b.name = className;
           if (isAsync) {
-            b.methods.add(
-              Method((a) {
-                a.name = 'init';
-                a.static = true;
-                a.modifier = MethodModifier.async;
-                a.body = Code('return $className();');
-                a.returns = refer('Future<$className>');
-              })
-            );
+            b.methods.add(Method((a) {
+              a.name = 'init';
+              a.static = true;
+              a.modifier = MethodModifier.async;
+              a.body = Code('return $className();');
+              a.returns = refer('Future<$className>');
+            }));
           }
         });
 
-        final DartEmitter emitter = DartEmitter.scoped(useNullSafetySyntax: true);
-        final String serviceFileContents = DartFormatter().format('${serviceContentCode.accept(emitter)}');
+        final DartEmitter emitter =
+            DartEmitter.scoped(useNullSafetySyntax: true);
+        final String serviceFileContents =
+            DartFormatter(languageVersion: DartFormatter.latestLanguageVersion)
+                .format('${serviceContentCode.accept(emitter)}');
 
         // create the service file
         serviceFile.createSync(recursive: true);
@@ -82,36 +95,47 @@ class CreateServiceCommand extends Command {
 
         // modify the locator.dart file
         final List<String> locatorFileLines = locatorFile.readAsLinesSync();
-        locatorFileLines.insert(0, 'import \'package:$packageName/services/$fileName.dart\';');
+        locatorFileLines.insert(
+            0, 'import \'package:$packageName/services/$fileName.dart\';');
 
-        final int classEndIndex = locatorFileLines.lastIndexWhere((e) => e.contains(RegExp(r'^\}$')));
+        final int classEndIndex =
+            locatorFileLines.lastIndexWhere((e) => e.contains(RegExp(r'^\}$')));
         if (classEndIndex != -1) {
           if (isAsync) {
             if (isLazy) {
-              locatorFileLines.insert(classEndIndex, 'locator.registerLazySingletonAsync<$className>(() => $className.init());');
+              locatorFileLines.insert(classEndIndex,
+                  'locator.registerLazySingletonAsync<$className>(() => $className.init());');
             } else if (isFactory) {
-              locatorFileLines.insert(classEndIndex, 'locator.registerFactoryAsync<$className>(() => $className.init());');
+              locatorFileLines.insert(classEndIndex,
+                  'locator.registerFactoryAsync<$className>(() => $className.init());');
             } else {
-              locatorFileLines.insert(classEndIndex, 'locator.registerSingletonAsync<$className>(() => $className.init());');
+              locatorFileLines.insert(classEndIndex,
+                  'locator.registerSingletonAsync<$className>(() => $className.init());');
             }
           } else {
             if (isLazy) {
-              locatorFileLines.insert(classEndIndex, 'locator.registerLazySingleton<$className>(() => $className());');
+              locatorFileLines.insert(classEndIndex,
+                  'locator.registerLazySingleton<$className>(() => $className());');
             } else if (isFactory) {
-              locatorFileLines.insert(classEndIndex, 'locator.registerFactory<$className>(() => $className());');
+              locatorFileLines.insert(classEndIndex,
+                  'locator.registerFactory<$className>(() => $className());');
             } else {
-              locatorFileLines.insert(classEndIndex, 'locator.registerSingleton<$className>($className());');
+              locatorFileLines.insert(classEndIndex,
+                  'locator.registerSingleton<$className>($className());');
             }
           }
 
           final String locatorFileAsStringOut = locatorFileLines.join('\n');
-          final String locatorFileContents = DartFormatter().format(locatorFileAsStringOut);
-          locatorFile.writeAsStringSync(locatorFileContents, mode: FileMode.write);
+          final String locatorFileContents = DartFormatter(
+                  languageVersion: DartFormatter.latestLanguageVersion)
+              .format(locatorFileAsStringOut);
+          locatorFile.writeAsStringSync(locatorFileContents,
+              mode: FileMode.write);
         }
       }
     } else {
-      final Colorize fileDoesNotExist = Colorize('lib/app/locator.dart file does not exist')
-        ..red();
+      final Colorize fileDoesNotExist =
+          Colorize('lib/app/locator.dart file does not exist')..red();
       stdout.writeln(fileDoesNotExist);
     }
   }

@@ -131,11 +131,14 @@ class CreateViewCommand extends Command {
 
           final DartEmitter emitter =
               DartEmitter.scoped(useNullSafetySyntax: true);
-          String viewFileContents =
-              DartFormatter().format('${viewContentCode.accept(emitter)}');
+          String viewFileContents = DartFormatter(
+                  languageVersion: DartFormatter.latestLanguageVersion)
+              .format('${viewContentCode.accept(emitter)}');
           // remove first line with the library import
-          viewFileContents = DartFormatter().format(
-              viewFileContents.substring(viewFileContents.indexOf('\n') + 1));
+          viewFileContents = DartFormatter(
+                  languageVersion: DartFormatter.latestLanguageVersion)
+              .format(viewFileContents
+                  .substring(viewFileContents.indexOf('\n') + 1));
 
           // create the view file
           viewFile.createSync(recursive: true);
@@ -152,11 +155,14 @@ class CreateViewCommand extends Command {
             }));
           });
 
-          String viewModelFileContents =
-              DartFormatter().format('${viewModelContentCode.accept(emitter)}');
+          String viewModelFileContents = DartFormatter(
+                  languageVersion: DartFormatter.latestLanguageVersion)
+              .format('${viewModelContentCode.accept(emitter)}');
           // remove first line with the library import
-          viewModelFileContents = DartFormatter().format(viewModelFileContents
-              .substring(viewModelFileContents.indexOf('\n') + 1));
+          viewModelFileContents = DartFormatter(
+                  languageVersion: DartFormatter.latestLanguageVersion)
+              .format(viewModelFileContents
+                  .substring(viewModelFileContents.indexOf('\n') + 1));
 
           // create the view model file
           viewModelFile.createSync(recursive: true);
@@ -174,8 +180,9 @@ class CreateViewCommand extends Command {
                 'router.defineRoute<$className>(instance: () => const $className(), path: \'$pathName\', className: \'$className\');');
 
             final String routesFileAsStringOut = routesFileLines.join('\n');
-            final String routesFileContents =
-                DartFormatter().format(routesFileAsStringOut);
+            final String routesFileContents = DartFormatter(
+                    languageVersion: DartFormatter.latestLanguageVersion)
+                .format(routesFileAsStringOut);
             routeFile.writeAsStringSync(routesFileContents,
                 mode: FileMode.write);
           }

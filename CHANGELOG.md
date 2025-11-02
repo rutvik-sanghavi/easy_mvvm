@@ -1,3 +1,7 @@
+## 0.1.1
+
+* Updated dependencies
+
 ## 0.1.0
 
 * Raised minimum Dart SDK requirement from 2.16.1 to 2.17.0

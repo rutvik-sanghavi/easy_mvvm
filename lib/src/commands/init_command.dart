@@ -102,7 +102,9 @@ class InitCommand extends Command {
       }
 
       final String mainFileAsString = mainFileContents.join('\n');
-      final String formattedCode = DartFormatter().format(mainFileAsString);
+      final String formattedCode =
+          DartFormatter(languageVersion: DartFormatter.latestLanguageVersion)
+              .format(mainFileAsString);
       mainFile.writeAsStringSync(formattedCode, mode: FileMode.writeOnly);
     } else {
       final Colorize fileAlreadyExists =
@@ -147,7 +149,8 @@ class InitCommand extends Command {
         ]));
       final DartEmitter emitter = DartEmitter.scoped(useNullSafetySyntax: true);
       final String routesFileContents =
-          DartFormatter().format('${routesFileContentsCode.accept(emitter)}');
+          DartFormatter(languageVersion: DartFormatter.latestLanguageVersion)
+              .format('${routesFileContentsCode.accept(emitter)}');
 
       routesFile.createSync(recursive: true);
       routesFile.writeAsStringSync(routesFileContents);
@@ -185,7 +188,8 @@ class InitCommand extends Command {
         ]));
       final DartEmitter emitter = DartEmitter.scoped(useNullSafetySyntax: true);
       final String locatorFileContents =
-          DartFormatter().format('${locatorFileContentsCode.accept(emitter)}');
+          DartFormatter(languageVersion: DartFormatter.latestLanguageVersion)
+              .format('${locatorFileContentsCode.accept(emitter)}');
 
       locatorFile.createSync(recursive: true);
       locatorFile.writeAsStringSync(locatorFileContents);
