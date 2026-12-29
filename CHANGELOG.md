@@ -1,3 +1,7 @@
+## 0.1.2
+
+* Updated the repository and issue tracker links to the new GitHub location, `rutvik-sanghavi/easy_mvvm`. No code changes.
+
 ## 0.1.1
 
 * Updated dependencies

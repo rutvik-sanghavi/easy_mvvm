@@ -1,6 +1,6 @@
 name: easy_mvvm
 description: An easy mvvm solution that includes ways to manage routes, views, viewmodels, and the mvvm architecture
-version: 0.1.1
+version: 0.1.2
 homepage: https://github.com/rutvik-sanghavi/easy_mvvm
 repository: https://github.com/rutvik-sanghavi/easy_mvvm
 issue_tracker: https://github.com/rutvik-sanghavi/easy_mvvm/issues
