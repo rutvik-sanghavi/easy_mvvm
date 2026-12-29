@@ -4,6 +4,14 @@ analyzer:
   errors:
     invalid_override_of_non_virtual_member: error
     invalid_use_of_protected_member: error
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   rules:

@@ -1,6 +1,7 @@
 ## 0.1.2
 
-* Updated the repository and issue tracker links to the new GitHub location, `rutvik-sanghavi/easy_mvvm`. No code changes.
+* Updated the repository and issue tracker links to the new GitHub location, `rutvik-sanghavi/easy_mvvm`.
+* Added support for `get_it` 9. Version 8.3.0 and newer still works.
 
 ## 0.1.1
 
